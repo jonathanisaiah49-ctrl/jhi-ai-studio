@@ -1,0 +1,540 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JHI AI Video Studio 2.0</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d19;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#111a2d;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293751}
+.logo{font-size:22px;font-weight:bold;color:#a78bfa}
+.logo span{color:white}
+.container{max-width:1050px;width:94%;margin:25px auto}
+h1{font-size:27px;margin-bottom:10px}
+h2{font-size:19px;margin-bottom:16px}
+p{color:#aab4c8;line-height:1.5}
+.hero{text-align:center;margin-bottom:25px}
+.panel{background:#121d32;border:1px solid #293751;border-radius:13px;padding:19px;margin-bottom:20px}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+textarea,input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #34435f;background:#0b1426;color:white;font-size:15px}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+button{padding:13px;border:0;border-radius:8px;background:#293751;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{background:linear-gradient(90deg,#7c3aed,#2563eb)}
+.green{background:#059669}
+.full{width:100%;margin-top:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+canvas{width:100%;background:#000;border-radius:9px;display:block}
+.preview{background:#050811;padding:10px;border-radius:10px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.scene{background:#0b1426;border:1px solid #34435f;border-radius:9px;padding:13px;margin:10px 0}
+.scene input{margin-top:9px}
+.scene small{color:#a78bfa}
+#status{color:#a78bfa;text-align:center;margin-top:15px;line-height:1.5}
+#download{display:none;color:#34d399;text-align:center;margin-top:15px;font-weight:bold}
+#imagePreview{display:none;width:100%;max-height:180px;object-fit:contain;margin-top:12px}
+footer{text-align:center;color:#8492a8;padding:25px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">JHI <span>AI Studio</span></div>
+ <small>ENGINE 2.0</small>
+</header>
+
+<div class="container">
+
+<section class="hero">
+ <h1>Advanced Video Production</h1>
+ <p>Turn your scripts into long-form animated videos.</p>
+</section>
+
+<section class="panel">
+ <h2>1. Create Your Video</h2>
+
+ <label>Video title</label>
+ <input id="title" placeholder="Enter your video title">
+
+ <label>Write your complete script</label>
+ <textarea id="script" placeholder="Write your video script here.
+
+Separate each scene with a blank line.
+
+Scene 1: Introduction...
+
+Scene 2: Main explanation...
+
+Scene 3: Examples...
+
+Scene 4: Conclusion..."></textarea>
+
+ <label>Target video duration</label>
+ <select id="duration">
+  <option value="300">5 Minutes</option>
+  <option value="600">10 Minutes</option>
+  <option value="900">15 Minutes</option>
+  <option value="1800">30 Minutes</option>
+  <option value="3600">60 Minutes</option>
+ </select>
+
+ <div class="grid">
+  <div>
+   <label>Visual style</label>
+   <select id="style">
+    <option value="cinematic">Cinematic</option>
+    <option value="futuristic">Futuristic</option>
+    <option value="education">Educational</option>
+    <option value="business">Business</option>
+    <option value="cartoon">Cartoon</option>
+    <option value="minimal">Minimal</option>
+   </select>
+  </div>
+
+  <div>
+   <label>Scene transition</label>
+   <select id="transition">
+    <option value="fade">Fade</option>
+    <option value="none">Simple cut</option>
+   </select>
+  </div>
+ </div>
+
+ <label>Optional background image</label>
+ <input type="file" id="image" accept="image/*">
+ <img id="imagePreview" alt="Image preview">
+
+ <button class="primary full" id="build">
+  ✨ Build Video Storyboard
+ </button>
+</section>
+
+<section class="panel">
+ <h2>2. Your Video Scenes</h2>
+ <p id="sceneInfo">Your storyboard will appear here.</p>
+ <div id="scenes"></div>
+</section>
+
+<section class="panel">
+ <h2>3. Video Preview</h2>
+ <div class="preview">
+  <canvas id="canvas" width="1280" height="720"></canvas>
+  <div class="controls">
+   <button id="preview" disabled>▶ Preview Video</button>
+   <button class="green" id="export" disabled>↓ Export Full Video</button>
+  </div>
+  <div id="status">Ready to create.</div>
+  <a id="download" download="JHI-Video.webm">Download Your Video</a>
+ </div>
+</section>
+
+</div>
+
+<footer>© 2026 JHI AI Video Studio</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const canvas=$("canvas");
+const ctx=canvas.getContext("2d");
+
+let scenes=[];
+let image=null;
+let playing=false;
+let recording=false;
+let frame=0;
+let startTime=0;
+let totalDuration=0;
+let animation=null;
+let mode="none";
+
+const W=1280,H=720;
+
+const palettes={
+ cinematic:["#101827","#3730a3"],
+ futuristic:["#020617","#155e75"],
+ education:["#164e63","#1e3a8a"],
+ business:["#172554","#475569"],
+ cartoon:["#7c3aed","#db2777"],
+ minimal:["#334155","#0f172a"]
+};
+
+$("image").onchange=()=>{
+ const file=$("image").files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  $("status").textContent="Please select a valid image.";
+  return;
+ }
+
+ const img=new Image();
+ const url=URL.createObjectURL(file);
+
+ img.onload=()=>{
+  image=img;
+  $("imagePreview").src=url;
+  $("imagePreview").style.display="block";
+  $("status").textContent="Image uploaded.";
+ };
+
+ img.onerror=()=>{
+  URL.revokeObjectURL(url);
+  $("status").textContent="Unable to load image.";
+ };
+
+ img.src=url;
+};
+
+function makeScenes(script,seconds){
+ const paragraphs=script
+ .split(/\n\s*\n/)
+ .map(s=>s.trim())
+ .filter(Boolean);
+
+ const parts=paragraphs.length?paragraphs:
+ [script.trim()];
+
+ const each=seconds/parts.length;
+
+ return parts.map((text,i)=>({
+  title:"Scene "+(i+1),
+  text:text,
+  duration:each
+ }));
+}
+
+function drawBackground(time,index){
+ const colors=palettes[$("style").value]||palettes.cinematic;
+
+ const g=ctx.createLinearGradient(
+  0,0,W,H
+ );
+
+ g.addColorStop(0,colors[0]);
+ g.addColorStop(1,colors[1]);
+
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ for(let i=0;i<55;i++){
+  const x=(i*137+time*(8+i%5))%W;
+  const y=(i*79+Math.sin(time+i)*45)%H;
+
+  ctx.beginPath();
+  ctx.arc(x,y,2+(i%3),0,Math.PI*2);
+  ctx.fillStyle="rgba(255,255,255,.35)";
+  ctx.fill();
+ }
+}
+
+function wrap(text,maxWidth,lineHeight){
+ const words=text.split(/\s+/);
+ let line="";
+ const lines=[];
+
+ for(const word of words){
+  const test=line+word+" ";
+  if(ctx.measureText(test).width>maxWidth&&line){
+   lines.push(line.trim());
+   line=word+" ";
+  }else{
+   line=test;
+  }
+ }
+ if(line)lines.push(line.trim());
+ return lines;
+}
+
+function drawScene(index,localTime){
+ const scene=scenes[index];
+ if(!scene)return;
+
+ drawBackground(localTime,index);
+
+ const progress=Math.min(
+  1,localTime/Math.max(scene.duration,.1)
+ );
+
+ if(image){
+  const scale=1+progress*.13;
+  const ratio=image.width/image.height;
+  let w,h;
+
+  if(ratio>W/H){
+   h=H;w=H*ratio;
+  }else{
+   w=W;h=W/ratio;
+  }
+
+  w*=scale;
+  h*=scale;
+
+  ctx.save();
+  ctx.translate(W/2+Math.sin(localTime*.25)*20,H/2);
+  ctx.drawImage(image,-w/2,-h/2,w,h);
+  ctx.restore();
+
+  ctx.fillStyle="rgba(0,0,0,.48)";
+  ctx.fillRect(0,0,W,H);
+ }
+
+ const title=$("title").value.trim()||"JHI AI Video Studio";
+
+ ctx.textAlign="center";
+ ctx.textBaseline="middle";
+
+ ctx.fillStyle="rgba(0,0,0,.28)";
+ ctx.fillRect(100,85,1080,550);
+
+ ctx.fillStyle="#c4b5fd";
+ ctx.font="bold 27px Arial";
+ ctx.fillText(title.slice(0,65),W/2,145);
+
+ const lines=wrap(scene.text,950,55);
+ const visible=lines.slice(0,8);
+ const lineHeight=55;
+ const startY=360-(visible.length-1)*lineHeight/2;
+
+ ctx.fillStyle="white";
+ ctx.font="bold 38px Arial";
+
+ visible.forEach((line,i)=>{
+  ctx.fillText(line,W/2,startY+i*lineHeight);
+ });
+
+ ctx.fillStyle="#c4b5fd";
+ ctx.font="22px Arial";
+ ctx.fillText(scene.title.toUpperCase(),W/2,610);
+
+ ctx.fillStyle="rgba(255,255,255,.8)";
+ ctx.font="17px Arial";
+ ctx.fillText("CREATED WITH JHI AI STUDIO",W/2,665);
+}
+
+function renderAt(elapsed){
+ let time=elapsed;
+
+ for(let i=0;i<scenes.length;i++){
+  if(time<scenes[i].duration || i===scenes.length-1){
+   drawScene(i,time);
+   frame=i;
+   return;
+  }
+  time-=scenes[i].duration;
+ }
+}
+
+function buildStoryboard(){
+ const script=$("script").value.trim();
+
+ if(!script){
+  $("status").textContent="Please enter a video script.";
+  return;
+ }
+
+ const seconds=Number($("duration").value);
+
+ scenes=makeScenes(script,seconds);
+ totalDuration=seconds;
+
+ $("scenes").innerHTML="";
+
+ scenes.forEach((scene,i)=>{
+  const div=document.createElement("div");
+  div.className="scene";
+
+  const heading=document.createElement("strong");
+  heading.textContent=scene.title;
+
+  const small=document.createElement("small");
+  small.textContent="Scene duration: "+Math.round(scene.duration)+" seconds";
+
+  const label=document.createElement("label");
+  label.textContent="Edit scene text";
+
+  const input=document.createElement("textarea");
+  input.value=scene.text;
+  input.style.minHeight="90px";
+
+  input.oninput=()=>{
+   scene.text=input.value;
+  };
+
+  div.append(heading,small,label,input);
+  $("scenes").appendChild(div);
+ });
+
+ $("sceneInfo").textContent=
+ scenes.length+" scenes | Total project: "+
+ (seconds/60)+" minutes";
+
+ $("preview").disabled=false;
+ $("export").disabled=false;
+
+ renderAt(0);
+
+ $("status").textContent=
+ "Storyboard ready! Review your scenes before exporting.";
+
+}
+
+function stopPlayback(){
+ playing=false;
+ if(animation)cancelAnimationFrame(animation);
+}
+
+function play(){
+ if(!scenes.length)return;
+
+ stopPlayback();
+
+ playing=true;
+ startTime=performance.now();
+
+ function loop(now){
+  if(!playing)return;
+
+  const elapsed=(now-startTime)/1000;
+
+  if(elapsed>=totalDuration){
+   renderAt(totalDuration);
+   stopPlayback();
+   $("preview").textContent="▶ Preview Video";
+   $("status").textContent="Preview completed.";
+   return;
+  }
+
+  renderAt(elapsed);
+  $("status").textContent=
+   "Preview: "+Math.floor(elapsed)+" / "+
+   totalDuration+" seconds";
+
+  animation=requestAnimationFrame(loop);
+ }
+
+ $("preview").textContent="⏸ Stop Preview";
+ animation=requestAnimationFrame(loop);
+}
+
+$("build").onclick=()=>{
+ stopPlayback();
+ buildStoryboard();
+};
+
+$("preview").onclick=()=>{
+ if(playing){
+  stopPlayback();
+  $("preview").textContent="▶ Preview Video";
+ }else{
+  play();
+ }
+};
+
+$("export").onclick=()=>{
+ if(!scenes.length||recording||playing)return;
+
+ if(!canvas.captureStream||!window.MediaRecorder){
+  $("status").textContent="Your browser does not support video recording.";
+  return;
+ }
+
+ const mime=
+ MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+ ?"video/webm;codecs=vp9":
+ MediaRecorder.isTypeSupported("video/webm")
+ ?"video/webm":"";
+
+ if(!mime){
+  $("status").textContent="WebM export is unavailable in this browser.";
+  return;
+ }
+
+ recording=true;
+ $("export").disabled=true;
+ $("preview").disabled=true;
+ $("download").style.display="none";
+
+ const stream=canvas.captureStream(24);
+ const recorder=new MediaRecorder(stream,{
+  mimeType:mime
+ });
+
+ const chunks=[];
+
+ recorder.ondataavailable=e=>{
+  if(e.data.size)chunks.push(e.data);
+ };
+
+ recorder.onerror=()=>{
+  finish();
+  $("status").textContent="Recording failed. Please try again.";
+ };
+
+ function finish(){
+  stream.getTracks().forEach(t=>t.stop());
+  recording=false;
+  $("export").disabled=false;
+  $("preview").disabled=false;
+ }
+
+ recorder.onstop=()=>{
+  finish();
+
+  const blob=new Blob(chunks,{type:"video/webm"});
+  const url=URL.createObjectURL(blob);
+
+  $("download").href=url;
+  $("download").style.display="block";
+
+  $("status").textContent=
+   "Your video is ready! File size: "+
+   (blob.size/1024/1024).toFixed(2)+" MB.";
+ };
+
+ recorder.start(1000);
+
+ const start=performance.now();
+
+ function record(now){
+  if(!recording)return;
+
+  const elapsed=(now-start)/1000;
+
+  if(elapsed>=totalDuration){
+   renderAt(totalDuration);
+   recorder.stop();
+   return;
+  }
+
+  renderAt(elapsed);
+
+  $("status").textContent=
+   "Rendering video: "+
+   Math.floor(elapsed/totalDuration*100)+"%";
+
+  requestAnimationFrame(record);
+ }
+
+ renderAt(0);
+ requestAnimationFrame(record);
+
+ $("status").textContent=
+ "Rendering started. Keep this page open until export finishes.";
+};
+
+drawBackground(0,0);
+ctx.fillStyle="white";
+ctx.textAlign="center";
+ctx.font="bold 45px Arial";
+ctx.fillText("JHI AI VIDEO STUDIO",W/2,H/2);
+
+</script>
+</body>
+  </html>
+  
