@@ -3,538 +3,358 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JHI AI Video Studio 2.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JHI AI Video Studio 3.0</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#080d19;color:white;font-family:Arial,sans-serif}
-header{padding:18px;background:#111a2d;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #293751}
-.logo{font-size:22px;font-weight:bold;color:#a78bfa}
-.logo span{color:white}
-.container{max-width:1050px;width:94%;margin:25px auto}
-h1{font-size:27px;margin-bottom:10px}
-h2{font-size:19px;margin-bottom:16px}
-p{color:#aab4c8;line-height:1.5}
-.hero{text-align:center;margin-bottom:25px}
-.panel{background:#121d32;border:1px solid #293751;border-radius:13px;padding:19px;margin-bottom:20px}
-label{display:block;font-weight:bold;margin:15px 0 8px}
-textarea,input,select{width:100%;padding:13px;border-radius:8px;border:1px solid #34435f;background:#0b1426;color:white;font-size:15px}
-textarea{min-height:150px;resize:vertical;line-height:1.5}
-button{padding:13px;border:0;border-radius:8px;background:#293751;color:white;font-weight:bold;cursor:pointer}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:#f5f7ff;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px 16px;text-align:center;
+ background:linear-gradient(120deg,#102a55,#14204b,#25104c);
+ border-bottom:1px solid #27395c
+}
+header h1{margin:0;color:#63c9ff;font-size:25px}
+header p{color:#c2cee4;font-size:13px}
+main{max-width:1000px;margin:auto;padding:18px}
+.card{
+ background:#111a2c;border:1px solid #273957;
+ border-radius:14px;padding:17px;margin-bottom:18px
+}
+h2{font-size:18px;color:#70ceff}
+input{
+ width:100%;padding:15px;border-radius:9px;
+ border:1px solid #344866;background:#080f1e;
+ color:white;font-size:16px;margin:10px 0
+}
+button{
+ padding:12px 16px;border:0;border-radius:8px;
+ background:#087bd0;color:white;font-weight:bold;
+ margin:5px 3px;cursor:pointer
+}
 button:disabled{opacity:.5}
-.primary{background:linear-gradient(90deg,#7c3aed,#2563eb)}
-.green{background:#059669}
-.full{width:100%;margin-top:17px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-canvas{width:100%;background:#000;border-radius:9px;display:block}
-.preview{background:#050811;padding:10px;border-radius:10px}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.scene{background:#0b1426;border:1px solid #34435f;border-radius:9px;padding:13px;margin:10px 0}
-.scene input{margin-top:9px}
-.scene small{color:#a78bfa}
-#status{color:#a78bfa;text-align:center;margin-top:15px;line-height:1.5}
-#download{display:none;color:#34d399;text-align:center;margin-top:15px;font-weight:bold}
-#imagePreview{display:none;width:100%;max-height:180px;object-fit:contain;margin-top:12px}
-footer{text-align:center;color:#8492a8;padding:25px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr}h1{font-size:23px}}
+.secondary{background:#34445f}
+.results{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:13px
+}
+.result{
+ background:#0b1425;border:1px solid #293d5b;
+ border-radius:10px;padding:12px;overflow:hidden
+}
+.result img{
+ width:100%;height:150px;object-fit:cover;
+ border-radius:7px;background:#202c40
+}
+.result h3{font-size:15px}
+.result p{font-size:13px;color:#b9c7db;line-height:1.5}
+a{color:#63c9ff;overflow-wrap:anywhere}
+.status{color:#a9dfff;font-size:13px}
+.tag{
+ display:inline-block;background:#1a3151;
+ color:#9edcff;padding:5px 9px;
+ border-radius:20px;font-size:11px;margin:3px
+}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#8292aa;font-size:12px}
 </style>
 </head>
 
 <body>
 
 <header>
- <div class="logo">JHI <span>AI Studio</span></div>
- <small>ENGINE 2.0</small>
+<h1>JHI AI VIDEO STUDIO</h1>
+<p>Version 3.0 · Internet Research & Visual Discovery</p>
+<span class="tag">Research Engine</span>
+<span class="tag">Visual Discovery</span>
+<span class="tag">Video Production</span>
 </header>
 
-<div class="container">
+<main>
 
-<section class="hero">
- <h1>Advanced Video Production</h1>
- <p>Turn your scripts into long-form animated videos.</p>
+<section class="card">
+<h2>01. Research your video topic</h2>
+<p>Enter a topic. The studio will explore available information and discover relevant images.</p>
+
+<input id="topic" placeholder="Example: The future of artificial intelligence">
+
+<button onclick="startResearch()">Start Internet Research</button>
+<button class="secondary" onclick="clearResearch()">Clear</button>
+
+<div id="status" class="status"></div>
 </section>
 
-<section class="panel">
- <h2>1. Create Your Video</h2>
+<section class="card">
+<h2>02. Explore search engines</h2>
+<p>Search the wider internet for additional information.</p>
 
- <label>Video title</label>
- <input id="title" placeholder="Enter your video title">
-
- <label>Write your complete script</label>
- <textarea id="script" placeholder="Write your video script here.
-
-Separate each scene with a blank line.
-
-Scene 1: Introduction...
-
-Scene 2: Main explanation...
-
-Scene 3: Examples...
-
-Scene 4: Conclusion..."></textarea>
-
- <label>Target video duration</label>
- <select id="duration">
-  <option value="300">5 Minutes</option>
-  <option value="600">10 Minutes</option>
-  <option value="900">15 Minutes</option>
-  <option value="1800">30 Minutes</option>
-  <option value="3600">60 Minutes</option>
- </select>
-
- <div class="grid">
-  <div>
-   <label>Visual style</label>
-   <select id="style">
-    <option value="cinematic">Cinematic</option>
-    <option value="futuristic">Futuristic</option>
-    <option value="education">Educational</option>
-    <option value="business">Business</option>
-    <option value="cartoon">Cartoon</option>
-    <option value="minimal">Minimal</option>
-   </select>
-  </div>
-
-  <div>
-   <label>Scene transition</label>
-   <select id="transition">
-    <option value="fade">Fade</option>
-    <option value="none">Simple cut</option>
-   </select>
-  </div>
- </div>
-
- <label>Optional background image</label>
- <input type="file" id="image" accept="image/*">
- <img id="imagePreview" alt="Image preview">
-
- <button class="primary full" id="build">
-  ✨ Build Video Storyboard
- </button>
+<button onclick="searchGoogle()">Google Search</button>
+<button onclick="searchBing()">Bing Search</button>
+<button class="secondary" onclick="searchGoogleImages()">Google Images</button>
 </section>
 
-<section class="panel">
- <h2>2. Your Video Scenes</h2>
- <p id="sceneInfo">Your storyboard will appear here.</p>
- <div id="scenes"></div>
-</section>
-
-<section class="panel">
- <h2>3. Video Preview</h2>
- <div class="preview">
-  <canvas id="canvas" width="1280" height="720"></canvas>
-  <div class="controls">
-   <button id="preview" disabled>▶ Preview Video</button>
-   <button class="green" id="export" disabled>↓ Export Full Video</button>
-  </div>
-  <div id="status">Ready to create.</div>
-  <a id="download" download="JHI-Video.webm">Download Your Video</a>
- </div>
-</section>
-
+<section class="card">
+<h2>03. Research information</h2>
+<div id="information">
+<p>Your research findings will appear here.</p>
 </div>
+</section>
 
-<footer>© 2026 JHI AI Video Studio</footer>
+<section class="card">
+<h2>04. Discover visual material</h2>
+<p>Images discovered from Wikimedia Commons.</p>
+<div id="images" class="results">
+<p>Your visual discoveries will appear here.</p>
+</div>
+</section>
+
+<section class="card">
+<h2>05. Selected research material</h2>
+<p>These are the images you have selected for your future video scenes.</p>
+<div id="selected">
+<p>No images selected yet.</p>
+</div>
+</section>
+
+<section class="card">
+<h2>06. Research sources</h2>
+<div id="sources">
+<p>Sources will appear here after research.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+JHI AI Video Studio · Built with HTML, CSS and JavaScript
+</footer>
 
 <script>
-const $ = id => document.getElementById(id);
+let currentTopic = "";
+let selectedImages = [];
 
-const canvas=$("canvas");
-const ctx=canvas.getContext("2d");
-
-let scenes=[];
-let image=null;
-let playing=false;
-let recording=false;
-let frame=0;
-let startTime=0;
-let totalDuration=0;
-let animation=null;
-let mode="none";
-
-const W=1280,H=720;
-
-const palettes={
- cinematic:["#101827","#3730a3"],
- futuristic:["#020617","#155e75"],
- education:["#164e63","#1e3a8a"],
- business:["#172554","#475569"],
- cartoon:["#7c3aed","#db2777"],
- minimal:["#334155","#0f172a"]
-};
-
-$("image").onchange=()=>{
- const file=$("image").files[0];
- if(!file)return;
-
- if(!file.type.startsWith("image/")){
-  $("status").textContent="Please select a valid image.";
-  return;
- }
-
- const img=new Image();
- const url=URL.createObjectURL(file);
-
- img.onload=()=>{
-  image=img;
-  $("imagePreview").src=url;
-  $("imagePreview").style.display="block";
-  $("status").textContent="Image uploaded.";
- };
-
- img.onerror=()=>{
-  URL.revokeObjectURL(url);
-  $("status").textContent="Unable to load image.";
- };
-
- img.src=url;
-};
-
-function makeScenes(script,seconds){
- const paragraphs=script
- .split(/\n\s*\n/)
- .map(s=>s.trim())
- .filter(Boolean);
-
- const parts=paragraphs.length?paragraphs:
- [script.trim()];
-
- const each=seconds/parts.length;
-
- return parts.map((text,i)=>({
-  title:"Scene "+(i+1),
-  text:text,
-  duration:each
- }));
+function setStatus(message){
+ document.getElementById("status").textContent=message;
 }
 
-function drawBackground(time,index){
- const colors=palettes[$("style").value]||palettes.cinematic;
-
- const g=ctx.createLinearGradient(
-  0,0,W,H
- );
-
- g.addColorStop(0,colors[0]);
- g.addColorStop(1,colors[1]);
-
- ctx.fillStyle=g;
- ctx.fillRect(0,0,W,H);
-
- for(let i=0;i<55;i++){
-  const x=(i*137+time*(8+i%5))%W;
-  const y=(i*79+Math.sin(time+i)*45)%H;
-
-  ctx.beginPath();
-  ctx.arc(x,y,2+(i%3),0,Math.PI*2);
-  ctx.fillStyle="rgba(255,255,255,.35)";
-  ctx.fill();
- }
+function clearResearch(){
+ document.getElementById("topic").value="";
+ document.getElementById("information").innerHTML="";
+ document.getElementById("images").innerHTML="";
+ document.getElementById("sources").innerHTML="";
+ selectedImages=[];
+ updateSelected();
+ setStatus("");
 }
 
-function wrap(text,maxWidth,lineHeight){
- const words=text.split(/\s+/);
- let line="";
- const lines=[];
-
- for(const word of words){
-  const test=line+word+" ";
-  if(ctx.measureText(test).width>maxWidth&&line){
-   lines.push(line.trim());
-   line=word+" ";
-  }else{
-   line=test;
-  }
- }
- if(line)lines.push(line.trim());
- return lines;
+function getTopic(){
+ return document.getElementById("topic").value.trim();
 }
 
-function drawScene(index,localTime){
- const scene=scenes[index];
- if(!scene)return;
-
- drawBackground(localTime,index);
-
- const progress=Math.min(
-  1,localTime/Math.max(scene.duration,.1)
- );
-
- if(image){
-  const scale=1+progress*.13;
-  const ratio=image.width/image.height;
-  let w,h;
-
-  if(ratio>W/H){
-   h=H;w=H*ratio;
-  }else{
-   w=W;h=W/ratio;
-  }
-
-  w*=scale;
-  h*=scale;
-
-  ctx.save();
-  ctx.translate(W/2+Math.sin(localTime*.25)*20,H/2);
-  ctx.drawImage(image,-w/2,-h/2,w,h);
-  ctx.restore();
-
-  ctx.fillStyle="rgba(0,0,0,.48)";
-  ctx.fillRect(0,0,W,H);
- }
-
- const title=$("title").value.trim()||"JHI AI Video Studio";
-
- ctx.textAlign="center";
- ctx.textBaseline="middle";
-
- ctx.fillStyle="rgba(0,0,0,.28)";
- ctx.fillRect(100,85,1080,550);
-
- ctx.fillStyle="#c4b5fd";
- ctx.font="bold 27px Arial";
- ctx.fillText(title.slice(0,65),W/2,145);
-
- const lines=wrap(scene.text,950,55);
- const visible=lines.slice(0,8);
- const lineHeight=55;
- const startY=360-(visible.length-1)*lineHeight/2;
-
- ctx.fillStyle="white";
- ctx.font="bold 38px Arial";
-
- visible.forEach((line,i)=>{
-  ctx.fillText(line,W/2,startY+i*lineHeight);
- });
-
- ctx.fillStyle="#c4b5fd";
- ctx.font="22px Arial";
- ctx.fillText(scene.title.toUpperCase(),W/2,610);
-
- ctx.fillStyle="rgba(255,255,255,.8)";
- ctx.font="17px Arial";
- ctx.fillText("CREATED WITH JHI AI STUDIO",W/2,665);
+function searchGoogle(){
+ const q=getTopic();
+ if(!q)return alert("Enter a topic first.");
+ window.open("https://www.google.com/search?q="+encodeURIComponent(q),"_blank");
 }
 
-function renderAt(elapsed){
- let time=elapsed;
-
- for(let i=0;i<scenes.length;i++){
-  if(time<scenes[i].duration || i===scenes.length-1){
-   drawScene(i,time);
-   frame=i;
-   return;
-  }
-  time-=scenes[i].duration;
- }
+function searchBing(){
+ const q=getTopic();
+ if(!q)return alert("Enter a topic first.");
+ window.open("https://www.bing.com/search?q="+encodeURIComponent(q),"_blank");
 }
 
-function buildStoryboard(){
- const script=$("script").value.trim();
-
- if(!script){
-  $("status").textContent="Please enter a video script.";
-  return;
- }
-
- const seconds=Number($("duration").value);
-
- scenes=makeScenes(script,seconds);
- totalDuration=seconds;
-
- $("scenes").innerHTML="";
-
- scenes.forEach((scene,i)=>{
-  const div=document.createElement("div");
-  div.className="scene";
-
-  const heading=document.createElement("strong");
-  heading.textContent=scene.title;
-
-  const small=document.createElement("small");
-  small.textContent="Scene duration: "+Math.round(scene.duration)+" seconds";
-
-  const label=document.createElement("label");
-  label.textContent="Edit scene text";
-
-  const input=document.createElement("textarea");
-  input.value=scene.text;
-  input.style.minHeight="90px";
-
-  input.oninput=()=>{
-   scene.text=input.value;
-  };
-
-  div.append(heading,small,label,input);
-  $("scenes").appendChild(div);
- });
-
- $("sceneInfo").textContent=
- scenes.length+" scenes | Total project: "+
- (seconds/60)+" minutes";
-
- $("preview").disabled=false;
- $("export").disabled=false;
-
- renderAt(0);
-
- $("status").textContent=
- "Storyboard ready! Review your scenes before exporting.";
-
+function searchGoogleImages(){
+ const q=getTopic();
+ if(!q)return alert("Enter a topic first.");
+ window.open("https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q),"_blank");
 }
 
-function stopPlayback(){
- playing=false;
- if(animation)cancelAnimationFrame(animation);
+async function startResearch(){
+ const topic=getTopic();
+ if(!topic)return alert("Please enter a video topic.");
+
+ currentTopic=topic;
+ selectedImages=[];
+ updateSelected();
+
+ document.getElementById("information").innerHTML="";
+ document.getElementById("images").innerHTML="";
+ document.getElementById("sources").innerHTML="";
+
+ setStatus("Searching the internet... Please wait.");
+
+ await Promise.all([
+  getWikipedia(topic),
+  getImages(topic)
+ ]);
+
+ setStatus("Research completed. Review the findings and select useful images.");
 }
 
-function play(){
- if(!scenes.length)return;
+async function getWikipedia(topic){
+ const area=document.getElementById("information");
 
- stopPlayback();
+ try{
+  const url="https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+
+  encodeURIComponent(topic)+
+  "&format=json&origin=*&srlimit=5";
 
- playing=true;
- startTime=performance.now();
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Search unavailable");
 
- function loop(now){
-  if(!playing)return;
+  const data=await response.json();
+  const results=data.query.search;
 
-  const elapsed=(now-startTime)/1000;
-
-  if(elapsed>=totalDuration){
-   renderAt(totalDuration);
-   stopPlayback();
-   $("preview").textContent="▶ Preview Video";
-   $("status").textContent="Preview completed.";
+  if(!results.length){
+   area.innerHTML="<p>No Wikipedia articles were found. Try a different topic.</p>";
    return;
   }
 
-  renderAt(elapsed);
-  $("status").textContent=
-   "Preview: "+Math.floor(elapsed)+" / "+
-   totalDuration+" seconds";
+  area.innerHTML=results.map(item=>`
+   <div class="result">
+    <h3>${escapeHTML(item.title)}</h3>
+    <p>${cleanSnippet(item.snippet)}</p>
+    <a target="_blank" rel="noopener" href="https://en.wikipedia.org/?curid=${item.pageid}">
+     Read article
+    </a>
+   </div>
+  `).join("");
 
-  animation=requestAnimationFrame(loop);
+  document.getElementById("sources").innerHTML+=
+   '<p><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/Special:Search?search='+
+   encodeURIComponent(topic)+'">Wikipedia research results</a></p>';
+
+ }catch(error){
+  area.innerHTML="<p>Could not retrieve Wikipedia results. Check your internet connection or use the search engine buttons.</p>";
  }
-
- $("preview").textContent="⏸ Stop Preview";
- animation=requestAnimationFrame(loop);
 }
 
-$("build").onclick=()=>{
- stopPlayback();
- buildStoryboard();
-};
+async function getImages(topic){
+ const area=document.getElementById("images");
 
-$("preview").onclick=()=>{
- if(playing){
-  stopPlayback();
-  $("preview").textContent="▶ Preview Video";
- }else{
-  play();
- }
-};
+ try{
+  const url="https://commons.wikimedia.org/w/api.php?action=query"+
+  "&generator=search"+
+  "&gsrsearch="+encodeURIComponent(topic+" filetype:bitmap")+
+  "&gsrnamespace=6&gsrlimit=12"+
+  "&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500"+
+  "&format=json&origin=*";
 
-$("export").onclick=()=>{
- if(!scenes.length||recording||playing)return;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Image search unavailable");
 
- if(!canvas.captureStream||!window.MediaRecorder){
-  $("status").textContent="Your browser does not support video recording.";
-  return;
- }
+  const data=await response.json();
+  const pages=data.query?.pages;
 
- const mime=
- MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
- ?"video/webm;codecs=vp9":
- MediaRecorder.isTypeSupported("video/webm")
- ?"video/webm":"";
-
- if(!mime){
-  $("status").textContent="WebM export is unavailable in this browser.";
-  return;
- }
-
- recording=true;
- $("export").disabled=true;
- $("preview").disabled=true;
- $("download").style.display="none";
-
- const stream=canvas.captureStream(24);
- const recorder=new MediaRecorder(stream,{
-  mimeType:mime
- });
-
- const chunks=[];
-
- recorder.ondataavailable=e=>{
-  if(e.data.size)chunks.push(e.data);
- };
-
- recorder.onerror=()=>{
-  finish();
-  $("status").textContent="Recording failed. Please try again.";
- };
-
- function finish(){
-  stream.getTracks().forEach(t=>t.stop());
-  recording=false;
-  $("export").disabled=false;
-  $("preview").disabled=false;
- }
-
- recorder.onstop=()=>{
-  finish();
-
-  const blob=new Blob(chunks,{type:"video/webm"});
-  const url=URL.createObjectURL(blob);
-
-  $("download").href=url;
-  $("download").style.display="block";
-
-  $("status").textContent=
-   "Your video is ready! File size: "+
-   (blob.size/1024/1024).toFixed(2)+" MB.";
- };
-
- recorder.start(1000);
-
- const start=performance.now();
-
- function record(now){
-  if(!recording)return;
-
-  const elapsed=(now-start)/1000;
-
-  if(elapsed>=totalDuration){
-   renderAt(totalDuration);
-   recorder.stop();
+  if(!pages){
+   area.innerHTML="<p>No images found. Try another search phrase.</p>";
    return;
   }
 
-  renderAt(elapsed);
+  const images=Object.values(pages);
 
-  $("status").textContent=
-   "Rendering video: "+
-   Math.floor(elapsed/totalDuration*100)+"%";
+  area.innerHTML=images.map((item,index)=>{
+   const info=item.imageinfo?.[0];
+   if(!info)return "";
 
-  requestAnimationFrame(record);
+   const imageURL=info.thumburl||info.url;
+   const license=info.extmetadata?.LicenseShortName?.value||"Check original license";
+   const artist=info.extmetadata?.Artist?.value||"Not specified";
+
+   return `
+    <div class="result">
+     <img src="${escapeHTML(imageURL)}" alt="${escapeHTML(item.title)}" loading="lazy">
+     <h3>${escapeHTML(item.title.replace("File:",""))}</h3>
+     <p>License: ${cleanHTML(license)}</p>
+     <p>Creator: ${cleanHTML(artist).slice(0,160)}</p>
+     <button onclick="selectImage(${index})">Select image</button>
+     <a target="_blank" rel="noopener" href="${escapeHTML(info.descriptionurl||info.url)}">Original source</a>
+    </div>
+   `;
+  }).join("");
+
+  window.discoveredImages=images.map(item=>{
+   const info=item.imageinfo?.[0];
+   return {
+    title:item.title,
+    url:info?.thumburl||info?.url,
+    source:info?.descriptionurl||info?.url,
+    license:info?.extmetadata?.LicenseShortName?.value||"Check license"
+   };
+  });
+
+  document.getElementById("sources").innerHTML+=
+   '<p><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+
+   encodeURIComponent(topic)+'">Wikimedia Commons search results</a></p>';
+
+ }catch(error){
+  area.innerHTML="<p>Image discovery failed. You can still explore Google Images.</p>";
+ }
+}
+
+function selectImage(index){
+ const item=window.discoveredImages?.[index];
+ if(!item)return;
+
+ if(selectedImages.some(x=>x.source===item.source)){
+  alert("This image is already selected.");
+  return;
  }
 
- renderAt(0);
- requestAnimationFrame(record);
+ selectedImages.push(item);
+ updateSelected();
+}
 
- $("status").textContent=
- "Rendering started. Keep this page open until export finishes.";
-};
+function updateSelected(){
+ const area=document.getElementById("selected");
 
-drawBackground(0,0);
-ctx.fillStyle="white";
-ctx.textAlign="center";
-ctx.font="bold 45px Arial";
-ctx.fillText("JHI AI VIDEO STUDIO",W/2,H/2);
+ if(!selectedImages.length){
+  area.innerHTML="<p>No images selected yet.</p>";
+  return;
+ }
 
+ area.innerHTML=selectedImages.map((item,index)=>`
+  <div class="result">
+   <img src="${escapeHTML(item.url)}" alt="Selected image">
+   <h3>${escapeHTML(item.title)}</h3>
+   <p>License: ${escapeHTML(item.license)}</p>
+   <a href="${escapeHTML(item.source)}" target="_blank" rel="noopener">View source</a>
+   <button class="secondary" onclick="removeImage(${index})">Remove</button>
+  </div>
+ `).join("");
+
+ area.innerHTML+='<p><strong>'+selectedImages.length+
+ ' image(s) selected for future video scenes.</strong></p>';
+}
+
+function removeImage(index){
+ selectedImages.splice(index,1);
+ updateSelected();
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+function cleanHTML(value){
+ const div=document.createElement("div");
+ div.innerHTML=value;
+ return escapeHTML(div.textContent||"");
+}
+
+function cleanSnippet(value){
+ const div=document.createElement("div");
+ div.innerHTML=value;
+ return escapeHTML(div.textContent||"");
+}
 </script>
+
 </body>
-  </html>
-  
+ </html>
+ 
